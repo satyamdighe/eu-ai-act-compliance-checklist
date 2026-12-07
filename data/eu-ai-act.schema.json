@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/eu-ai-act.schema.json",
+  "title": "Regulatory compliance checklist",
+  "description": "Neutral, tool-independent checklist format: a framework header, a taxonomy, a hierarchical list of requirements and optional timeline.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "framework",
+    "taxonomy",
+    "requirements"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "framework": {
+      "type": "object",
+      "required": [
+        "ref_id",
+        "name",
+        "version",
+        "source_url",
+        "license"
+      ],
+      "properties": {
+        "ref_id": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "locale": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "source_title": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "amending_sources": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "license": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "copyright": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "provider": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "disclaimer": {
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "mappings_disclaimer": {
+          "type": [
+            "string",
+            "array"
+          ]
+        }
+      }
+    },
+    "taxonomy": {
+      "type": "object",
+      "required": [
+        "focus_areas",
+        "roles",
+        "risk_classes"
+      ],
+      "properties": {
+        "focus_areas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeName"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeName"
+          }
+        },
+        "risk_classes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeName"
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "date",
+          "event"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "event": {
+            "type": "string"
+          },
+          "legal_basis": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object"
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/requirement"
+      }
+    }
+  },
+  "$defs": {
+    "codeName": {
+      "type": "object",
+      "required": [
+        "code",
+        "name"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "required": [
+        "ref_id",
+        "depth",
+        "assessable",
+        "name"
+      ],
+      "properties": {
+        "ref_id": {
+          "type": "string"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "assessable": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chapter": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "source_ref": {
+          "type": "string"
+        },
+        "importance": {
+          "enum": [
+            "mandatory",
+            "recommended",
+            "nice_to_have"
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "risk_class": {
+          "type": "string"
+        },
+        "focus_areas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "primary_focus": {
+          "type": "string"
+        },
+        "applies_from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "applies_from_note": {
+          "type": "string"
+        },
+        "typical_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "suggested_owner": {
+          "type": "string"
+        },
+        "mappings": {
+          "type": "object",
+          "properties": {
+            "iso27001": {
+              "type": "string"
+            },
+            "iso42001": {
+              "type": "string"
+            },
+            "nist": {
+              "type": "string"
+            },
+            "gdpr": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "annotation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "assessable": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "source_ref",
+          "importance",
+          "roles",
+          "risk_class",
+          "focus_areas",
+          "typical_evidence"
+        ]
+      }
+    }
+  }
+}
