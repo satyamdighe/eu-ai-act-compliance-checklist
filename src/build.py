@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE))
 import core, p1, p2, p3, p4, p5  # noqa: E402,F401  (importing fills core.ROWS)
 from core import ROWS, FOCUS, ROLES, RISK  # noqa: E402
 
-VERSION = "1.0.0-draft"
+VERSION = "1.0.0"
 FW = {
     "ref_id": "EU-AI-ACT-2024-1689",
     "name": "EU AI Act (Regulation (EU) 2024/1689) Compliance Checklist",

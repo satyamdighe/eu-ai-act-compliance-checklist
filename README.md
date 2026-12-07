@@ -2,7 +2,7 @@
 
 Obligation-level checklist for Regulation (EU) 2024/1689 (the AI Act), amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI). It is tagged by role, risk class and focus area, with Information & Cyber Security and Data Privacy & Protection as headline filters.
 
-Status: version 1.0.0-draft. Awaiting author review. Not yet published.
+Status: version 1.0.0. Reviewed by the author. Private repository, not yet published.
 
 This is an unofficial aid and not legal advice. Suggested evidence, owners, role tags and framework mappings are suggestions that need review by qualified people before you rely on them.
 
