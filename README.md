@@ -13,7 +13,7 @@ This is an unofficial aid and not legal advice. Suggested evidence, owners, role
 | `data/eu-ai-act.checklist.json` | Neutral JSON with taxonomy, timeline, coverage and 174 assessable requirements | Import or transform for any GRC tool |
 | `data/eu-ai-act.schema.json` | JSON Schema (draft 2020-12) for the file above | Validate your own edits |
 | `dist/ciso-assistant/eu-ai-act-2024-1689.yaml` and `.xlsx` | CISO Assistant v2 library. Roles, focus areas and risk classes are implementation groups | Import into CISO Assistant |
-| `dist/excel/EU-AI-Act-Compliance-Checklist.xlsx` | Working checklist with Summary, Checklist, Evidence Register, Timeline, Role Map, Source and Notes | Run the assessment |
+| `dist/excel/EU-AI-Act-Compliance-Checklist.xlsx` | Working checklist with Summary, Checklist, Conformity and Monitoring, Evidence Register, Timeline, Role Map, Source and Notes | Run the assessment |
 | `dist/csv/eu-ai-act-checklist.csv` | Flat CSV, UTF-8 with BOM | Spreadsheet or tool import |
 | `src/` | Data modules and the build script | Rebuild or extend |
 
@@ -53,6 +53,10 @@ Rows tagged Any, Provider of any AI system or Deployer of any AI system apply to
 1. Use `dist/ciso-assistant/eu-ai-act-2024-1689.yaml` (built from the `.xlsx` with the upstream `convert_library_v2.py` and checked with `check_library_v2.py`).
 2. In CISO Assistant, go to the library import page and upload the YAML.
 3. When you create an audit, select implementation groups such as `role_PROV`, `focus_CYB` or `focus_PRIV` to scope it.
+
+## Separate sheet in the Excel file
+
+Art. 43 to 49 and Art. 72 to 86 (22 rows) are on the Conformity and Monitoring sheet, not the main Checklist sheet. Each row has a "Why this row is on this sheet" column. The two reasons are: their application date is not explicit after Regulation (EU) 2026/1744, because Chapter III Section 5 and Chapter IX are not named in the amended Art. 113(3)(c); and they are sequenced behind the high-risk requirements or triggered by events or authorities rather than planned work. The Summary sheet counts both sheets. The JSON, CISO Assistant library and CSV still contain all 174 rows in one list. Art. 40, 42 and 87 stay on the main sheet because they sit outside those ranges.
 
 ## Points that need a legal view
 

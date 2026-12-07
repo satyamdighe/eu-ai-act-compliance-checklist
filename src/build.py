@@ -330,21 +330,85 @@ def hdr(ws, row=1):
         c.alignment = Alignment(wrap_text=True, vertical="center")
 
 
-def build_excel(recs):
-    wb = Workbook()
-    S = wb.active; S.title = "Summary"
-    ws = wb.create_sheet("Checklist")
-    cols = ["Ref ID", "Section", "Requirement", "Source ref", "Roles (suggested tags)", "Risk class", "Focus areas", "Primary focus",
-            "Cyber (Y)", "Privacy (Y)", "Applies from", "Importance", "Suggested evidence", "Suggested owner (function)",
-            "Applicable?", "Status", "Assigned owner", "Evidence location (link or path)", "Gaps and remarks", "Target date", "Last reviewed",
-            "ISO/IEC 27001 (indicative)", "ISO/IEC 42001 (indicative)", "NIST AI RMF (indicative)", "GDPR (indicative)", "Notes"]
+# ---- Rows moved to a separate sheet (Art. 43 to 49 and Art. 72 to 86) ----
+SEP_SHEET = "Conformity and Monitoring"
+DATE_GAP = ("Chapter III Section 5 is not named in the amended Art. 113(3)(c), so no explicit date applies to it "
+            "(Sections 1 to 3 apply 2027-12-02 or 2028-08-02). Formal date 2026-08-02. Interpretation needed.")
+DATE_GAP_IX = ("Chapter IX is not named in the amended Art. 113(3)(c), so it formally applies from the general date 2026-08-02, "
+               "while the high-risk requirements it monitors apply from 2027-12-02 or 2028-08-02. Interpretation needed.")
+DATE_GAP_IX2 = ("Chapter IX is not named in the amended Art. 113(3)(c), so it formally applies from the general date 2026-08-02. "
+                "Whether it bites before the high-risk requirements apply (2027-12-02 or 2028-08-02) is unclear. Interpretation needed.")
+SEP_REASONS = {
+    43: "Pre-market step that depends on Chapter III Section 2 being met first. " + DATE_GAP,
+    47: "Declaration can only be signed after the Art. 43 assessment is complete. " + DATE_GAP,
+    48: "CE marking follows the Art. 43 assessment and Art. 47 declaration. " + DATE_GAP,
+    49: "Registration happens before market placement and only for Annex III systems. " + DATE_GAP,
+    72: "Monitoring plan template (Commission guidance) is due 2027-09-02, so the plan cannot be finalised earlier. " + DATE_GAP_IX,
+    73: "Event-driven reporting duty tied to high-risk systems on the market, with fixed 2, 10 and 15 day clocks. " + DATE_GAP_IX,
+    79: "Reactive duty that starts only when an authority requests action, not a scheduled task. " + DATE_GAP_IX2,
+    83: "Reactive duty that checks the Art. 47 to 49 artefacts after an authority finding. " + DATE_GAP_IX2,
+    85: "Complaint route is triggered by third parties, not by a scheduled provider task. " + DATE_GAP_IX2,
+    86: "Applies only to deployer decisions made with Annex III systems, so it follows their 2027-12-02 date. " + DATE_GAP_IX,
+}
+
+
+REF_REASONS = {
+    "AIA.Art72.1": "Monitoring system covers high-risk systems in production, so it follows the high-risk dates. " + DATE_GAP_IX,
+    "AIA.Art72.3": "Applies only where a sector monitoring system already exists, so it depends on the Annex I or financial sector setting. " + DATE_GAP_IX,
+    "AIA.Art72.4": "Links Art. 72 to the Art. 15 security requirements, which apply from the high-risk dates. " + DATE_GAP_IX,
+}
+
+
+def reason_for(ref):
+    return REF_REASONS.get(ref) or SEP_REASONS[art_no(ref)]
+
+
+def art_no(ref):
+    m = re.match(r"AIA\.Art(\d+)", ref)
+    return int(m.group(1)) if m else None
+
+
+def is_sep(r):
+    n = art_no(r["ref_id"])
+    return r["assessable"] and n is not None and (43 <= n <= 49 or 72 <= n <= 86)
+
+
+def split_records(recs):
+    """Split into main and separate lists. Headings follow their assessable descendants (a heading can appear in both)."""
+    main, sep = [], []
+    for i, r in enumerate(recs):
+        if r["assessable"]:
+            (sep if is_sep(r) else main).append(r); continue
+        has_main = has_sep = False
+        for q in recs[i + 1:]:
+            if q["depth"] <= r["depth"]: break
+            if q["assessable"]:
+                if is_sep(q): has_sep = True
+                else: has_main = True
+        if has_main: main.append(r)
+        if has_sep: sep.append(r)
+    return main, sep
+
+
+COLS = ["Ref ID", "Section", "Requirement", "Source ref", "Roles (suggested tags)", "Risk class", "Focus areas", "Primary focus",
+        "Cyber (Y)", "Privacy (Y)", "Applies from", "Importance", "Suggested evidence", "Suggested owner (function)",
+        "Applicable?", "Status", "Assigned owner", "Evidence location (link or path)", "Gaps and remarks", "Target date", "Last reviewed",
+        "ISO/IEC 27001 (indicative)", "ISO/IEC 42001 (indicative)", "NIST AI RMF (indicative)", "GDPR (indicative)", "Notes"]
+WIDTHS = [16, 26, 70, 22, 30, 18, 34, 26, 8, 8, 24, 15, 54, 18, 11, 14, 18, 32, 30, 12, 12, 22, 22, 22, 22, 50]
+WHY = "Why this row is on this sheet"
+
+
+def write_checklist(wb, title, records, with_reason):
+    ws = wb.create_sheet(title)
+    cols, widths = list(COLS), list(WIDTHS)
+    if with_reason:
+        cols.insert(3, WHY); widths.insert(3, 60)
+    L = {c: get_column_letter(i) for i, c in enumerate(cols, 1)}
     ws.append(cols); hdr(ws)
-    ev = []
-    n = 0
-    for r in recs:
+    ev, n = [], 0
+    for r in records:
         if not r["assessable"]:
-            row = [r["ref_id"], None, r["name"]] + [None] * (len(cols) - 3)
-            ws.append(row)
+            ws.append([r["ref_id"], None, r["name"]] + [None] * (len(cols) - 3))
             fill = CHAP if r["depth"] == 1 else SEC
             for c in ws[ws.max_row]:
                 c.fill = fill
@@ -352,15 +416,17 @@ def build_excel(recs):
             continue
         n += 1
         mp = r["mappings"]
-        ws.append([r["ref_id"], r["section"], f"{r['name']}: {r['description']}", r["source_ref"],
-                   "; ".join(ROLES[x] for x in r["roles"]), RISK[r["risk_class"]], "; ".join(FOCUS[x] for x in r["focus_areas"]),
-                   FOCUS[r["primary_focus"]], "Y" if "CYB" in r["focus_areas"] else None, "Y" if "PRIV" in r["focus_areas"] else None,
-                   r["applies_from_note"], r["importance"], "\n".join(f"- {e}" for e in r["typical_evidence"]), r["suggested_owner"],
-                   "Yes", "Not started", None, None, None, None, None,
-                   mp.get("iso27001"), mp.get("iso42001"), mp.get("nist"), mp.get("gdpr"), r["annotation"]])
+        row = [r["ref_id"], r["section"], f"{r['name']}: {r['description']}", r["source_ref"],
+               "; ".join(ROLES[x] for x in r["roles"]), RISK[r["risk_class"]], "; ".join(FOCUS[x] for x in r["focus_areas"]),
+               FOCUS[r["primary_focus"]], "Y" if "CYB" in r["focus_areas"] else None, "Y" if "PRIV" in r["focus_areas"] else None,
+               r["applies_from_note"], r["importance"], "\n".join(f"- {e}" for e in r["typical_evidence"]), r["suggested_owner"],
+               "Yes", "Not started", None, None, None, None, None,
+               mp.get("iso27001"), mp.get("iso42001"), mp.get("nist"), mp.get("gdpr"), r["annotation"]]
+        if with_reason:
+            row.insert(3, reason_for(r["ref_id"]))
+        ws.append(row)
         for j, e in enumerate(r["typical_evidence"], 1):
             ev.append([f"{r['ref_id']}-E{j}", r["ref_id"], e, None, "Not collected", None, None, None])
-    widths = [16, 26, 70, 22, 30, 18, 34, 26, 8, 8, 24, 15, 54, 18, 11, 14, 18, 32, 30, 12, 12, 22, 22, 22, 22, 50]
     for i, w in enumerate(widths, 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     last = ws.max_row
@@ -370,11 +436,24 @@ def build_excel(recs):
     ws.freeze_panes = "D2"
     ws.auto_filter.ref = f"A1:{get_column_letter(len(cols))}{last}"
     ws.row_dimensions[1].height = 32
-    dv = DataValidation(type="list", formula1="=Lists!$A$2:$A$5", allow_blank=True); ws.add_data_validation(dv); dv.add(f"P2:P{last}")
-    dv2 = DataValidation(type="list", formula1='"Yes,No"', allow_blank=True); ws.add_data_validation(dv2); dv2.add(f"O2:O{last}")
+    sc, ac = L["Status"], L["Applicable?"]
+    dv = DataValidation(type="list", formula1="=Lists!$A$2:$A$5", allow_blank=True); ws.add_data_validation(dv); dv.add(f"{sc}2:{sc}{last}")
+    dv2 = DataValidation(type="list", formula1='"Yes,No"', allow_blank=True); ws.add_data_validation(dv2); dv2.add(f"{ac}2:{ac}{last}")
     for txt, col in [("Implemented", "C6EFCE"), ("In progress", "FFEB9C"), ("Not started", "FFC7CE"), ("Not applicable", "D9D9D9")]:
-        ws.conditional_formatting.add(f"P2:P{last}", CellIsRule(operator="equal", formula=[f'"{txt}"'], fill=PatternFill("solid", bgColor=col)))
+        ws.conditional_formatting.add(f"{sc}2:{sc}{last}", CellIsRule(operator="equal", formula=[f'"{txt}"'], fill=PatternFill("solid", bgColor=col)))
+    q = f"'{title}'" if " " in title else title
+    rng = {k: f"{q}!${L[name]}$2:${L[name]}${last}" for k, name in [("st", "Status"), ("fa", "Focus areas"), ("ra", "Roles (suggested tags)")]}
+    return ws, last, ev, n, rng
 
+
+def build_excel(recs):
+    wb = Workbook()
+    S = wb.active; S.title = "Summary"
+    main_recs, sep_recs = split_records(recs)
+    ws, last, ev, n1, c1 = write_checklist(wb, "Checklist", main_recs, False)
+    ws2, last2, ev2, n2, c2 = write_checklist(wb, SEP_SHEET, sep_recs, True)
+    ev = ev + ev2
+    n = n1 + n2
     E = wb.create_sheet("Evidence Register")
     E.append(["Evidence ID", "Requirement ref", "Evidence expected", "Evidence type", "Status", "Document or link", "Owner", "Review date"]); hdr(E)
     for row in ev: E.append(row)
@@ -410,7 +489,9 @@ def build_excel(recs):
     rows = [("Primary source", FW["source_title"]), ("Source URL", FW["source_url"]), ("Amended by", FW["amending_sources"][0]["title"]),
             ("Amending text URL", FW["amending_sources"][0]["url"]), ("Checklist version", VERSION),
             ("Authenticity check", SOURCE_NOTES["authenticity"]), ("Digital Omnibus on AI", SOURCE_NOTES["omnibus"]),
-            ("Interpretation points", SOURCE_NOTES["interpretation"]), ("Mappings", FW["mappings_disclaimer"]),
+            ("Interpretation points", SOURCE_NOTES["interpretation"]), ("Separate sheet: why", f"The {SEP_SHEET} sheet holds Art. 43 to 49 (conformity assessment, declaration, CE marking, registration) and Art. 72 to 86 (post-market monitoring, serious incident reporting, corrective action, complaints, right to explanation). They are separated because (1) their application date is not explicit after Regulation (EU) 2026/1744: Chapter III Section 5 and Chapter IX are not named in the amended Art. 113(3)(c); (2) most are sequenced behind the high-risk requirements (Sections 1 to 3) or are triggered by events or authorities rather than planned work. Each row states its own reason. Counts on the Summary sheet include both sheets."),
+            ("Rows left on main sheet", "Art. 40 and 42 (standards and presumption of conformity) are also in Chapter III Section 5 and share the date uncertainty, but sit outside the requested ranges and remain on the Checklist sheet. Art. 87 (whistleblowing) is also left there."),
+            ("Mappings", FW["mappings_disclaimer"]),
             ("Roles", "Roles are suggested tags. Change them to match your organisation structure. Use the Role Map sheet to record your equivalents."),
             ("Disclaimer", FW["disclaimer"]), ("License", FW["copyright"]), (None, None),
             ("Provisions not converted to rows", "Reason")]
@@ -430,11 +511,12 @@ def build_excel(recs):
     # Summary
     S["A1"] = FW["name"]; S["A1"].font = Font(bold=True, size=14)
     S["A2"] = f"Version {VERSION}. Source: {FW['source_url']} (amended by Regulation (EU) 2026/1744)."
+    S["A4"] = f"Counts below cover the Checklist sheet and the {SEP_SHEET} sheet (Art. 43 to 49 and 72 to 86, moved out because their application date is unclear)."
     S["A3"] = "Unofficial aid, not legal advice. Evidence, owners, role tags and mappings are suggestions for reviewer validation. Content licensed CC BY 4.0."
-    st = f"Checklist!$P$2:$P${last}"
+    st, st2 = c1["st"], c2["st"]
     S["A5"], S["B5"] = "Status", "Count"; hdr(S, 5)
     for i, s in enumerate(STATUSES, 6):
-        S[f"A{i}"] = s; S[f"B{i}"] = f"=COUNTIF({st},A{i})"
+        S[f"A{i}"] = s; S[f"B{i}"] = f"=COUNTIF({st},A{i})+COUNTIF({st2},A{i})"
     S["A10"] = "Total requirements"; S["B10"] = "=SUM(B6:B9)"
     S["A11"] = "Completion (excluding N/A)"; S["B11"] = "=IF(B10-B9=0,0,B8/(B10-B9))"; S["B11"].number_format = "0%"
     S["A12"] = "Evidence collected or reviewed"
@@ -446,24 +528,24 @@ def build_excel(recs):
     for j, h in enumerate(["Focus area", "Total", "Implemented", "In progress", "Not started", "Not applicable", "% complete"], 1):
         S.cell(row=r0, column=j, value=h)
     hdr(S, r0)
-    fa = f"Checklist!$G$2:$G${last}"
+    fa, fa2 = c1["fa"], c2["fa"]
     for i, (k, v) in enumerate(FOCUS.items(), r0 + 1):
         S[f"A{i}"] = v
-        S[f"B{i}"] = f'=COUNTIF({fa},"*"&A{i}&"*")'
+        S[f"B{i}"] = f'=COUNTIF({fa},"*"&A{i}&"*")+COUNTIF({fa2},"*"&A{i}&"*")'
         for col, stt in zip("CDEF", ["Implemented", "In progress", "Not started", "Not applicable"]):
-            S[f"{col}{i}"] = f'=COUNTIFS({fa},"*"&$A{i}&"*",{st},"{stt}")'
+            S[f"{col}{i}"] = f'=COUNTIFS({fa},"*"&$A{i}&"*",{st},"{stt}")+COUNTIFS({fa2},"*"&$A{i}&"*",{st2},"{stt}")'
         S[f"G{i}"] = f"=IF(B{i}-F{i}=0,0,C{i}/(B{i}-F{i}))"; S[f"G{i}"].number_format = "0%"
     r1 = r0 + len(FOCUS) + 3
     S[f"A{r1-1}"] = "By role tag (rows tagged with the role)"; S[f"A{r1-1}"].font = Font(bold=True)
     for j, h in enumerate(["Role", "Total", "Implemented", "In progress", "Not started", "Not applicable", "% complete"], 1):
         S.cell(row=r1, column=j, value=h)
     hdr(S, r1)
-    ra = f"Checklist!$E$2:$E${last}"
+    ra, ra2 = c1["ra"], c2["ra"]
     for i, (k, v) in enumerate(ROLES.items(), r1 + 1):
         S[f"A{i}"] = v
-        S[f"B{i}"] = f'=COUNTIF({ra},"*"&A{i}&"*")'
+        S[f"B{i}"] = f'=COUNTIF({ra},"*"&A{i}&"*")+COUNTIF({ra2},"*"&A{i}&"*")'
         for col, stt in zip("CDEF", ["Implemented", "In progress", "Not started", "Not applicable"]):
-            S[f"{col}{i}"] = f'=COUNTIFS({ra},"*"&$A{i}&"*",{st},"{stt}")'
+            S[f"{col}{i}"] = f'=COUNTIFS({ra},"*"&$A{i}&"*",{st},"{stt}")+COUNTIFS({ra2},"*"&$A{i}&"*",{st2},"{stt}")'
         S[f"G{i}"] = f"=IF(B{i}-F{i}=0,0,C{i}/(B{i}-F{i}))"; S[f"G{i}"].number_format = "0%"
     S.column_dimensions["A"].width = 52
     for col in "BCDEFG": S.column_dimensions[col].width = 15
