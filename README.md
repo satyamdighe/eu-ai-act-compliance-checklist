@@ -1,72 +1,62 @@
-# EU AI Act compliance checklist
+# EU AI Act Compliance Checklist
 
-Obligation-level checklist for Regulation (EU) 2024/1689 (the AI Act), amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI). It is tagged by role, risk class and focus area, with Information & Cyber Security and Data Privacy & Protection as headline filters.
+A practical, open-source checklist to help security, privacy, risk, compliance and product teams assess the EU AI Act after the Digital Omnibus on AI.
 
-Status: version 1.0.0. Reviewed by the author. Private repository, not yet published.
+**174 assessment items · 12 focus areas · 49 articles covered**
 
-This is an unofficial aid and not legal advice. Suggested evidence, owners, role tags and framework mappings are suggestions that need review by qualified people before you rely on them.
+Version 1.1.0 (proposed update; see [published releases](https://github.com/satyamdighe/eu-ai-act-compliance-checklist/releases)). The checklist includes regulatory requirements, implementation controls, optional compliance routes and planning references. It is not a legal opinion or certification of compliance.
 
-## What is in this repository
+## Choose a format
 
-| Path | What it is | Use it for |
+| Format | Get the file | Best for |
 |---|---|---|
-| `data/eu-ai-act.checklist.json` | Neutral JSON with taxonomy, timeline, coverage and 174 assessable requirements | Import or transform for any GRC tool |
-| `data/eu-ai-act.schema.json` | JSON Schema (draft 2020-12) for the file above | Validate your own edits |
-| `dist/ciso-assistant/eu-ai-act-2024-1689.yaml` and `.xlsx` | CISO Assistant v2 library. Roles, focus areas and risk classes are implementation groups | Import into CISO Assistant |
-| `dist/excel/EU-AI-Act-Compliance-Checklist.xlsx` | Working checklist with Summary, Checklist, Conformity and Monitoring, Evidence Register, Timeline, Role Map, Source and Notes | Run the assessment |
-| `dist/csv/eu-ai-act-checklist.csv` | Flat CSV, UTF-8 with BOM | Spreadsheet or tool import |
-| `src/` | Data modules and the build script | Rebuild or extend |
+| Excel | [Download checklist](dist/excel/EU-AI-Act-Compliance-Checklist.xlsx?raw=true) | Working assessment and evidence tracking |
+| CISO Assistant | [YAML library](dist/ciso-assistant/eu-ai-act-2024-1689.yaml?raw=true) · [Source workbook](dist/ciso-assistant/eu-ai-act-2024-1689.xlsx?raw=true) | GRC assessment |
+| JSON | [Checklist](data/eu-ai-act.checklist.json?raw=true) · [Schema](data/eu-ai-act.schema.json?raw=true) | Integration and automation |
+| CSV | [Download CSV](dist/csv/eu-ai-act-checklist.csv?raw=true) | Spreadsheet or GRC import |
 
-Rebuild everything with `pip install openpyxl` then `python src/build.py` from the repository root.
+JSON and CSV are tool-neutral formats; import or transform them to fit your system. The CISO Assistant export follows the v2 library structure; a live import of this update remains to be validated.
 
-## Source
+## How to use it
 
-- Primary source: [Regulation (EU) 2024/1689 on EUR-Lex](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng), Official Journal 12 July 2024.
-- Amending act: [Regulation (EU) 2026/1744 (Digital Omnibus on AI)](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng), published 24 July 2026, in force 27 July 2026.
-- The checklist uses the amended text. Rows changed by the Omnibus say so in the note field.
+1. Identify your AI systems and models, intended purposes and regulatory roles.
+2. Determine which risk classifications and other obligations may apply.
+3. Filter by matching role and focus area. Check each item's scope, exceptions and application dates.
+4. Confirm applicability, assign an owner and assess the evidence.
+5. Track gaps and remediation. Review both Excel assessment sheets, including Conformity and Monitoring.
 
-## Application dates used
+The checklist tags 48 items for information and cybersecurity and 34 for data privacy and protection. Focus areas can overlap.
 
-| Date | What applies |
+## When does it apply?
+
+| Date | Key milestone |
 |---|---|
-| 2025-02-02 | Scope, AI literacy (Art. 4), prohibited practices (Art. 5) |
-| 2025-08-02 | General-purpose AI model obligations (Chapter V), governance, most penalties |
-| 2026-08-02 | Transparency (Art. 50) and general application date |
-| 2026-12-02 | New Art. 5 prohibitions on intimate imagery and child sexual abuse material. Legacy generative systems must comply with Art. 50(2) marking |
-| 2027-08-02 | General-purpose AI models placed on the market before 2025-08-02 must comply |
-| 2027-12-02 | High-risk requirements for Annex III systems |
-| 2028-08-02 | High-risk requirements for Annex I systems |
+| 2 Feb 2025 | Original prohibitions and AI literacy |
+| 2 Aug 2025 | GPAI rules, governance and most penalties |
+| 2 Aug 2026 | General application, including Article 50 transparency |
+| 2 Dec 2026 | Additional prohibitions and transitional synthetic-content marking deadline |
+| 2 Aug 2027 | GPAI models placed on the market before 2 Aug 2025 |
+| 2 Dec 2027 | Chapter III Sections 1–3 for Annex III high-risk systems |
+| 2 Aug 2028 | Chapter III Sections 1–3 for Annex I high-risk systems |
 
-The Timeline sheet and the `timeline` array in the JSON hold the full list and legal basis. Check the dates against the consolidated text before you publish or rely on them.
+These are milestones, not a blanket calendar for every system. Article 111 transitional rules, Article 2(2) sector scope, and event-driven obligations can change applicability. See [applicability guidance](docs/applicability.md).
 
-## How rows are tagged
+## Methodology and limitations
 
-- Roles: provider, deployer, importer, distributor, authorised representative, GPAI provider, GPAI provider with systemic risk, any operator, public body, law enforcement. These are suggested tags. Change them to fit your organisation, and record your equivalents on the Role Map sheet.
-- Risk class: all systems, prohibited, high-risk, transparency, GPAI, GPAI with systemic risk.
-- Focus areas (12): Information & Cyber Security, Data Privacy & Protection, AI Governance & Risk Management, Data Governance & Quality, Transparency & Human Oversight, Documentation & Record-keeping, Incident Management & Post-market Monitoring, Conformity, Registration & Authority Cooperation, Supply Chain & Third Parties, AI Literacy & Training, Prohibited Practices, Fundamental Rights & Non-discrimination. The first one listed on a row is its primary focus.
-- Mappings to ISO/IEC 27001:2022, ISO/IEC 42001:2023, NIST AI RMF 1.0 and GDPR are indicative and for reviewer validation.
+- Each item includes its legal reference, candidate roles, focus areas, relevant dates and suggested evidence.
+- Implementation controls and optional routes are distinct from direct statutory requirements.
+- Dates requiring interpretation are flagged. A missing single date does not mean an item is inactive.
+- Suggested owners, evidence and framework mappings need qualified review. Mappings are indicative and incomplete.
+- The checklist covers selected operator-facing provisions. It does not establish full legal coverage.
 
-Rows tagged Any, Provider of any AI system or Deployer of any AI system apply to many roles. When you filter by role, include those tags too.
+Read the [methodology](docs/methodology.md), [coverage notes](docs/coverage.md) and [integration and build guide](docs/integrations.md).
 
-## Importing into CISO Assistant
+**Sources:** [AI Act (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng) · [Digital Omnibus (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng) · [Consolidated reference, 27 July 2026](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng). The Official Journal acts are the authentic legal texts.
 
-1. Use `dist/ciso-assistant/eu-ai-act-2024-1689.yaml` (built from the `.xlsx` with the upstream `convert_library_v2.py` and checked with `check_library_v2.py`).
-2. In CISO Assistant, go to the library import page and upload the YAML.
-3. When you create an audit, select implementation groups such as `role_PROV`, `focus_CYB` or `focus_PRIV` to scope it.
+## Contribute
 
-## Separate sheet in the Excel file
+Found an incorrect date, missing requirement, or a better evidence suggestion? [Open an issue](https://github.com/satyamdighe/eu-ai-act-compliance-checklist/issues/new) or see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Art. 43 to 49 and Art. 72 to 86 (22 rows) are on the Conformity and Monitoring sheet, not the main Checklist sheet. Each row has a "Why this row is on this sheet" column. The two reasons are: their application date is not explicit after Regulation (EU) 2026/1744, because Chapter III Section 5 and Chapter IX are not named in the amended Art. 113(3)(c); and they are sequenced behind the high-risk requirements or triggered by events or authorities rather than planned work. The Summary sheet counts both sheets. The JSON, CISO Assistant library and CSV still contain all 174 rows in one list. Art. 40, 42 and 87 stay on the main sheet because they sit outside those ranges.
+Maintained by [Satyam Dighe](https://github.com/satyamdighe).
 
-## Points that need a legal view
-
-- Chapter III Sections 4 and 5 and Chapter IX (Articles 43 to 49, 72, 73, 86) are not named in the amended Art. 113(3)(c). Their formal date is 2026-08-02 but they operate only for high-risk systems. Those rows are marked "Interpretation needed".
-- Art. 4a applies from entry into force of the Omnibus per its text. Confirm the application date for your case.
-
-## Coverage
-
-Rows exist for operator obligations in Articles 2, 4, 4a, 5, 6, 8 to 27, 40, 42, 43, 47 to 55, 59 to 61, 72, 73, 79, 83, 85 to 87, 99 and 111, plus the dates in Art. 113. Provisions deliberately not converted are listed in the JSON `coverage` block and on the Source and Notes sheet. They are definitions, authority and Commission duties, notified body rules, penalties set by Member States, and the amending articles 102 to 110.
-
-## License
-
-Checklist content is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see `LICENSE-CONTENT.txt`). Scripts in `src/` are under the MIT License (see `LICENSE-CODE`). The underlying legal text is (c) European Union, reused under Commission Decision 2011/833/EU.
+Content: [CC BY 4.0](LICENSE-CONTENT.txt) · Code: [MIT](LICENSE-CODE). Underlying EU legal text is reused under Commission Decision 2011/833/EU.

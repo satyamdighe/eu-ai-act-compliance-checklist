@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.org/eu-ai-act.schema.json",
+  "$id": "https://raw.githubusercontent.com/satyamdighe/eu-ai-act-compliance-checklist/main/data/eu-ai-act.schema.json",
   "title": "Regulatory compliance checklist",
   "description": "Neutral, tool-independent checklist format: a framework header, a taxonomy, a hierarchical list of requirements and optional timeline.",
   "type": "object",
@@ -160,6 +160,9 @@
         }
       }
     },
+    "transition_rules": {
+      "type": "object"
+    },
     "coverage": {
       "type": "object"
     },
@@ -237,6 +240,80 @@
             "type": "string"
           }
         },
+        "matching_roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "requirement_type": {
+          "enum": [
+            "statutory_requirement",
+            "implementation_control",
+            "optional_route",
+            "informational"
+          ]
+        },
+        "review_status": {
+          "enum": [
+            "review_required",
+            "not_flagged"
+          ]
+        },
+        "review_reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "interpretation",
+              "application_date"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "application_dates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "date",
+              "condition",
+              "legal_basis",
+              "status"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "legal_basis": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "specified",
+                  "review_required"
+                ]
+              }
+            }
+          }
+        },
+        "applicability_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "transition_rule_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "risk_class": {
           "type": "string"
         },
@@ -308,9 +385,16 @@
           "source_ref",
           "importance",
           "roles",
+          "matching_roles",
           "risk_class",
           "focus_areas",
-          "typical_evidence"
+          "typical_evidence",
+          "requirement_type",
+          "review_status",
+          "review_reasons",
+          "application_dates",
+          "applicability_conditions",
+          "transition_rule_refs"
         ]
       }
     }

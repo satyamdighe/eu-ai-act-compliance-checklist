@@ -32,28 +32,28 @@ Q("AIA.Art4.1", "Article 4(1)", "Support AI literacy of staff and persons operat
 
 H(2, "AIA.Art4a", "Article 4a: Special categories of personal data for bias detection")
 ctx(risk="ALL", applies="2026-07-27 (amendment in force; confirm application date)", roles=["PROV", "DEP"], owner="DPO", focus=["PRIV", "DATA"])
-Q("AIA.Art4a.1", "Article 4a(1)", "Gate processing of special-category data for bias detection",
-  "Process special categories of personal data for bias detection and correction in high-risk AI systems only where strictly necessary, with appropriate safeguards. This is in addition to GDPR, EUDPR and LED conditions.",
+Q("AIA.Art4a.1", "Article 4a(1)(a), 4a(2)", "Gate processing of special-category data for bias detection",
+  "Exceptionally process special categories of personal data for bias detection and correction only where strictly necessary and other data, including synthetic or anonymised data, cannot achieve the purpose. High-risk providers follow paragraph 1; other providers and deployers follow paragraph 2, including its additional harm or discrimination conditions. All safeguards and applicable data protection law must be met. This is not a duty to perform bias detection.",
   ["Necessity assessment explaining why synthetic or anonymised data is insufficient", "GDPR Article 9 condition and legal basis record", "DPIA covering the bias-detection processing"],
   maps={"gdpr": "Art. 9, 35", "iso42001": "Annex A.7.2, A.7.4", "iso27001": "A.5.34"},
   note=OMN + " Moved from former Article 10(5). Paragraph 2 extends the possibility to providers and deployers of other AI systems, and to deployers of high-risk systems, with the same conditions.")
-Q("AIA.Art4a.2", "Article 4a(1)(b)", "Apply technical limits, pseudonymisation and state-of-the-art security",
+Q("AIA.Art4a.2", "Article 4a(1)(b), 4a(2)", "Apply technical limits, pseudonymisation and state-of-the-art security",
   "Apply technical limitations on re-use of the special-category data and state-of-the-art security and privacy-preserving measures, including pseudonymisation.",
   ["Pseudonymisation design and key management procedure", "Technical controls on re-use (access, export, copy restrictions)", "Security assessment of the bias-testing environment"],
   focus=["CYB", "PRIV"], owner="CISO", maps={"gdpr": "Art. 25, 32", "iso27001": "A.8.11, A.8.24, A.8.3"})
-Q("AIA.Art4a.3", "Article 4a(1)(c)", "Control and document access to the data",
+Q("AIA.Art4a.3", "Article 4a(1)(c), 4a(2)", "Control and document access to the data",
   "Secure and protect the data, with strict access controls, documented access, confidentiality obligations and only authorised persons having access.",
   ["Access control list and approval records", "Access logs reviewed periodically", "Signed confidentiality undertakings of authorised persons"],
   focus=["CYB", "PRIV"], owner="CISO", maps={"gdpr": "Art. 32", "iso27001": "A.5.15, A.5.18, A.8.3, A.8.15"})
-Q("AIA.Art4a.4", "Article 4a(1)(d)", "Prevent onward transfer or access by other parties",
+Q("AIA.Art4a.4", "Article 4a(1)(d), 4a(2)", "Prevent onward transfer or access by other parties",
   "Ensure the special-category data are not transmitted, transferred or otherwise accessed by other parties.",
   ["Data flow diagram showing no external transfer", "DLP or egress control configuration", "Contractual restriction on processors and vendors"],
   focus=["CYB", "PRIV"], owner="CISO", maps={"gdpr": "Art. 28, 44", "iso27001": "A.8.12, A.5.14"})
-Q("AIA.Art4a.5", "Article 4a(1)(e)", "Delete the data after bias correction or retention end",
+Q("AIA.Art4a.5", "Article 4a(1)(e), 4a(2)", "Delete the data after bias correction or retention end",
   "Delete the special-category data once the bias has been corrected or the retention period ends, whichever comes first.",
   ["Retention rule for bias-testing data", "Deletion log or certificate", "Scheduled deletion job configuration"],
   focus=["PRIV"], owner="DPO", maps={"gdpr": "Art. 5(1)(e)", "iso27001": "A.8.10"})
-Q("AIA.Art4a.6", "Article 4a(1)(f)", "Record the necessity reasons in the records of processing",
+Q("AIA.Art4a.6", "Article 4a(1)(f), 4a(2)", "Record the necessity reasons in the records of processing",
   "Include in the records of processing activities the reasons why processing special-category data was strictly necessary and why other data could not achieve the objective.",
   ["Updated ROPA entry with necessity reasons", "DPO review record"],
   focus=["PRIV", "DOC"], owner="DPO", maps={"gdpr": "Art. 30"})
@@ -99,3 +99,4 @@ Q("AIA.Art5.1bb", "Article 5(1)(bb), 5(1a)", "Do not generate child sexual abuse
   pro_ev + ["Technical safeguards against generation with red-team results", "Escalation and law-enforcement referral procedure"],
   focus=["PROH", "CYB"], applies=D_2026_12,
   note="New prohibition inserted by Regulation (EU) 2026/1744. Applies from 2 December 2026.")
+
