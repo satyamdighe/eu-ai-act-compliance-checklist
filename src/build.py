@@ -10,7 +10,9 @@ Writes:
   dist/csv/eu-ai-act-checklist.csv
 """
 import csv, json, re, sys
+import yaml
 from pathlib import Path
+from datetime import date
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -22,14 +24,16 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import core, p1, p2, p3, p4, p5  # noqa: E402,F401  (importing fills core.ROWS)
 from core import ROWS, FOCUS, ROLES, RISK  # noqa: E402
+from applicability import enrich, applicability_text, ROLE_CHILDREN, TRANSITION_RULES  # noqa: E402
 
 VERSION = "1.0.0"
+LIBRARY_VERSION = 1
 FW = {
     "ref_id": "EU-AI-ACT-2024-1689",
     "name": "EU AI Act (Regulation (EU) 2024/1689) Compliance Checklist",
     "version": VERSION,
     "locale": "en",
-    "description": ("Obligation-level compliance checklist for Regulation (EU) 2024/1689 (Artificial Intelligence Act), "
+    "description": ("Assessable compliance requirements and implementation controls for Regulation (EU) 2024/1689 (Artificial Intelligence Act), "
                     "reflecting amendments by Regulation (EU) 2026/1744 (Digital Omnibus on AI). Each row is tagged with "
                     "roles, risk class and focus areas (including Information & Cyber Security and Data Privacy & Protection). "
                     "Unofficial and not legal advice."),
@@ -50,29 +54,28 @@ FW = {
 TIMELINE = [
     ("2024-08-01", "Regulation (EU) 2024/1689 enters into force", "Art. 113", "All"),
     ("2025-02-02", "Chapters I and II apply: scope, AI literacy (Art. 4) and prohibited practices (Art. 5)", "Art. 113(3)(a) as amended", "Prohibitions, literacy"),
-    ("2025-08-02", "Chapter V (general-purpose AI models), governance, notified bodies and most penalties apply", "Art. 113(3)(b)", "GPAI providers"),
+    ("2025-08-02", "Chapter III Section 4, Chapter V, Chapter VII, Chapter XII (except Article 101), and Article 78 apply", "Art. 113(3)(b)", "GPAI providers"),
     ("2026-07-27", "Regulation (EU) 2026/1744 in force. Articles 102 to 110 (amending acts) apply", "Reg. 2026/1744; Art. 113(3)(d)", "All"),
     ("2026-08-02", "General date of application. Article 50 transparency applies. Chapter IX is formally applicable (operative for high-risk systems, interpretation needed)", "Art. 113", "Limited-risk, GPAI"),
     ("2026-12-02", "New prohibitions Art. 5(1)(ba) and (bb) apply. Legacy generative systems must comply with Art. 50(2) marking", "Art. 113(3)(a) as amended; Art. 111(4)", "Providers of generative AI"),
     ("2027-08-02", "GPAI models placed on the market before 2025-08-02 must comply. National sandboxes operational", "Art. 111(3); Art. 57(1) as amended", "GPAI providers"),
     ("2027-09-02", "Commission guidance and template on post-market monitoring plan due", "Art. 72(3) as amended", "High-risk providers"),
-    ("2027-12-02", "Chapter III Sections 1 to 3 apply to Annex III high-risk systems", "Art. 113(3)(c)(i) as amended", "High-risk (Annex III)"),
-    ("2028-08-02", "Chapter III Sections 1 to 3 apply to Annex I high-risk systems", "Art. 113(3)(c)(ii) as amended", "High-risk (Annex I)"),
+    ("2027-12-02", "Chapter III Sections 1 to 3 (except Art. 6(5)) apply to Annex III high-risk systems", "Art. 113(3)(c)(i) as amended", "High-risk (Annex III)"),
+    ("2028-08-02", "Chapter III Sections 1 to 3 (except Art. 6(5)) apply to Annex I high-risk systems; Section B has limited direct scope under Art. 2(2)", "Art. 113(3)(c)(ii) as amended", "High-risk (Annex I)"),
     ("2030-08-02", "High-risk systems intended for public authorities placed on the market earlier must comply", "Art. 111(2) as amended", "Public authorities"),
     ("2030-12-31", "AI components of large-scale IT systems in Annex X placed on the market before 2027-08-02 must comply", "Art. 111(1)", "Public authorities"),
 ]
 
 SOURCE_NOTES = {
-    "authenticity": ("The attached PDF is the European Parliament adopted text P9_TA(2024)0138 (first-reading position of 13 March 2024), "
-                     "which pre-dates the corrigendum procedure and the Official Journal publication. All 113 articles are present. "
-                     "The binding text is Regulation (EU) 2024/1689 as published in the Official Journal on 12 July 2024. "
-                     "This checklist is built from the EUR-Lex text."),
+    "authenticity": ("Use the Official Journal acts as the authentic legal texts. The EUR-Lex consolidated "
+                     "version of 27 July 2026 is a convenient reference but has no independent legal effect: "
+                     "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng"),
     "omnibus": ("Regulation (EU) 2026/1744 (Digital Omnibus on AI) amends the Act. Application dates, AI literacy (Art. 4), a new Art. 4a, "
                 "Art. 10(5), Art. 17, Art. 25, Art. 27(4), Art. 42(3), Art. 50, Art. 72(3), Art. 99 and Annex VIII were changed. "
                 "This checklist uses the amended text and flags amended rows in the notes."),
-    "interpretation": ("Chapter III Section 4 and 5 and Chapter IX (Art. 43 to 49, 72, 73, 86) are not named in the amended Art. 113(3)(c). "
-                       "Their formal date is 2026-08-02, but the duties operate only for high-risk systems. Rows are annotated "
-                       "'Interpretation needed: confirm with counsel'."),
+    "interpretation": ("Chapter III Section 4 is expressly covered by Article 113(b) from 2025-08-02. Section 5 and Chapter IX fall outside the new Section 1-3 dates. "
+                       "The formal general date is 2026-08-02, but row-specific operation and transitional rules require assessment. Rows are flagged "
+                       "for interpretation or application-date review; confirm with counsel."),
 }
 
 # Provisions deliberately not turned into checklist rows
@@ -83,6 +86,7 @@ COVERAGE_SKIPPED = [
     ("Art. 28 to 39", "Notified authorities and notified bodies (relevant only if you are a notified body)"),
     ("Art. 44 to 46", "Certificates and derogations issued by notified bodies or authorities"),
     ("Art. 56, 57, 58", "Codes of practice process and sandbox set-up (Commission and Member State duties)"),
+    ("Art. 60a", "New Annex I Section B real-world testing route: not yet converted; review separately where relevant"),
     ("Art. 62 and 63", "Support measures for SMEs and derogations (Member State duties)"),
     ("Art. 64 to 70", "Governance: AI Office, Board, scientific panel, national authorities"),
     ("Art. 71", "EU database (Commission duty; provider registration is covered by Art. 49)"),
@@ -92,7 +96,7 @@ COVERAGE_SKIPPED = [
     ("Art. 97 and 98", "Delegated acts and committee procedure"),
     ("Art. 99(1), 99(2), 100, 101", "National penalty rules, EU institution fines and GPAI fines (informational row Art. 99 covers exposure)"),
     ("Art. 102 to 110", "Amendments to other EU acts (apply from 2026-07-27)"),
-    ("Art. 112 and 114", "Evaluation, review and entry into force"),
+    ("Art. 112", "Evaluation and review; Article 113 dates are included in the timeline"),
 ]
 
 
@@ -127,6 +131,7 @@ def build_records():
                 "mappings": {k: v for k, v in r["maps"].items()},
                 "annotation": r["annotation"],
             })
+            rec.update(enrich(r))
         out.append(rec)
     return out
 
@@ -146,7 +151,7 @@ def validate(recs):
             if not r["typical_evidence"]: errs.append(f"no evidence {r['ref_id']}")
             for f in r["focus_areas"]:
                 if f not in FOCUS: errs.append(f"bad focus {f} {r['ref_id']}")
-            for x in r["roles"]:
+            for x in r["roles"] + r["matching_roles"]:
                 if x not in ROLES: errs.append(f"bad role {x} {r['ref_id']}")
             if r["risk_class"] not in RISK: errs.append(f"bad risk {r['risk_class']} {r['ref_id']}")
     blob = json.dumps(recs, ensure_ascii=False) + json.dumps(FW, ensure_ascii=False)
@@ -174,9 +179,11 @@ def write_json(recs):
             "focus_areas": [{"code": k, "name": v} for k, v in FOCUS.items()],
             "roles": [{"code": k, "name": v} for k, v in ROLES.items()],
             "risk_classes": [{"code": k, "name": v} for k, v in RISK.items()],
-            "role_note": "Roles are suggested tags. Change them to match your organisation structure.",
+            "role_note": "Roles describe candidates, not automatic applicability. Select matching_roles for inherited filters; select each actual role and assess source conditions.",
+            "role_inheritance": ROLE_CHILDREN,
         },
         "timeline": [{"date": d, "event": e, "legal_basis": b, "audience": a} for d, e, b, a in TIMELINE],
+        "transition_rules": TRANSITION_RULES,
         "coverage": {
             "articles_with_rows": coverage_articles(recs),
             "provisions_not_converted": [{"provisions": p, "reason": w} for p, w in COVERAGE_SKIPPED],
@@ -188,7 +195,7 @@ def write_json(recs):
 
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "https://example.org/eu-ai-act.schema.json",
+        "$id": "https://raw.githubusercontent.com/satyamdighe/eu-ai-act-compliance-checklist/main/data/eu-ai-act.schema.json",
         "title": "Regulatory compliance checklist",
         "description": "Neutral, tool-independent checklist format: a framework header, a taxonomy, a hierarchical list of requirements and optional timeline.",
         "type": "object",
@@ -206,6 +213,7 @@ def write_json(recs):
             "timeline": {"type": "array", "items": {"type": "object", "required": ["date", "event"],
                          "properties": {"date": {"type": "string", "format": "date"}, "event": {"type": "string"},
                                         "legal_basis": {"type": "string"}, "audience": {"type": "string"}}}},
+            "transition_rules": {"type": "object"},
             "coverage": {"type": "object"},
             "requirements": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/requirement"}},
         },
@@ -225,6 +233,16 @@ def write_json(recs):
                     "source_ref": {"type": "string"},
                     "importance": {"enum": ["mandatory", "recommended", "nice_to_have"]},
                     "roles": {"type": "array", "items": {"type": "string"}},
+                    "matching_roles": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": True},
+                    "requirement_type": {"enum": ["statutory_requirement", "implementation_control", "optional_route", "informational"]},
+                    "review_status": {"enum": ["review_required", "not_flagged"]},
+                    "review_reasons": {"type": "array", "items": {"enum": ["interpretation", "application_date"]}, "uniqueItems": True},
+                    "application_dates": {"type": "array", "items": {"type": "object",
+                        "required": ["date", "condition", "legal_basis", "status"],
+                        "properties": {"date": {"type": "string", "format": "date"}, "condition": {"type": "string"},
+                                       "legal_basis": {"type": "string"}, "status": {"enum": ["specified", "review_required"]}}}},
+                    "applicability_conditions": {"type": "array", "items": {"type": "string"}},
+                    "transition_rule_refs": {"type": "array", "items": {"type": "string"}},
                     "risk_class": {"type": "string"},
                     "focus_areas": {"type": "array", "items": {"type": "string"}, "minItems": 1},
                     "primary_focus": {"type": "string"},
@@ -237,7 +255,7 @@ def write_json(recs):
                     "annotation": {"type": ["string", "null"]},
                 },
                 "if": {"properties": {"assessable": {"const": True}}},
-                "then": {"required": ["source_ref", "importance", "roles", "risk_class", "focus_areas", "typical_evidence"]},
+                "then": {"required": ["source_ref", "importance", "roles", "matching_roles", "risk_class", "focus_areas", "typical_evidence", "requirement_type", "review_status", "review_reasons", "application_dates", "applicability_conditions", "transition_rule_refs"]},
             },
         },
     }
@@ -256,7 +274,7 @@ def map_text(m):
 def build_ciso(recs):
     slug = "eu-ai-act-2024-1689"
     wb = Workbook(); ws = wb.active; ws.title = "library_meta"
-    for row in [("type", "library"), ("urn", f"urn:custom:risk:library:{slug}"), ("version", "1"), ("locale", "en"),
+    for row in [("type", "library"), ("urn", f"urn:custom:risk:library:{slug}"), ("version", str(LIBRARY_VERSION)), ("locale", "en"),
                 ("ref_id", FW["ref_id"]), ("name", FW["name"]), ("description", FW["description"] + " Roles, risk classes and focus areas are implementation groups."),
                 ("copyright", FW["copyright"]), ("provider", FW["provider"]), ("packager", "eu-ai-act-checklist")]:
         ws.append(row)
@@ -274,25 +292,55 @@ def build_ciso(recs):
                "Roles: " + ", ".join(ROLES[x] for x in r["roles"]),
                f"Risk class: {RISK[r['risk_class']]}",
                f"Applies from: {r['applies_from_note']}",
+               f"Requirement type: {r['requirement_type']}; review status: {r['review_status']}",
+               f"Applicability: {applicability_text(r)}",
                "Focus areas: " + ", ".join(FOCUS[x] for x in r["focus_areas"]),
                f"Suggested owner: {r['suggested_owner']}"]
         if r["mappings"]:
             ann.append("Indicative mappings (for reviewer validation): " + map_text(r["mappings"]))
         if r["annotation"]:
             ann.append("Note: " + r["annotation"])
-        groups = [f"role_{x}" for x in r["roles"]] + [f"focus_{x}" for x in r["focus_areas"]] + [f"risk_{r['risk_class']}"]
+        groups = [f"role_{x}" for x in r["matching_roles"]] + [f"focus_{x}" for x in r["focus_areas"]] + [f"risk_{r['risk_class']}"]
+        if r["risk_class"] == "GPAI":
+            groups.append("risk_GPAI-SR")
         c.append(["x", r["depth"], r["ref_id"], r["name"], r["description"], "\n".join(ann),
                   "\n".join(r["typical_evidence"]), r["importance"], ",".join(groups)])
     gm = wb.create_sheet("imp_grp_meta"); gm.append(["type", "implementation_groups"]); gm.append(["name", "imp_grp"])
     gc = wb.create_sheet("imp_grp_content"); gc.append(["ref_id", "name", "description"])
     for k, v in ROLES.items():
-        gc.append([f"role_{k}", f"Role: {v}", "Role tag. Suggested only. Change to match your organisation. Select ANY roles together with your own role." if k in ("ANY", "PROV-ANY", "DEP-ANY") else "Role tag. Suggested only. Change to match your organisation."])
+        gc.append([f"role_{k}", f"Role: {v}", "Candidate role filter includes inherited broad tags; select all actual roles and verify applicability conditions."])
     for k, v in FOCUS.items():
         gc.append([f"focus_{k}", f"Focus: {v}", "Focus area filter."])
     for k, v in RISK.items():
         gc.append([f"risk_{k}", f"Risk class: {v}", "Risk class filter."])
     (ROOT / "dist/ciso-assistant").mkdir(parents=True, exist_ok=True)
     wb.save(ROOT / f"dist/ciso-assistant/{slug}.xlsx")
+    # Export the existing CISO Assistant v2 structure directly from the workbook rows.
+    # This preserves the legacy URNs and parent hierarchy; validate a live import separately.
+    meta = dict(ws.values); framework = dict(m.values)
+    groups_def = [dict(zip(("ref_id", "name", "description"), row)) for row in list(gc.values)[1:]]
+    nodes, stack = [], []
+    for row in list(c.values)[1:]:
+        assessable, depth, ref, name, desc, annotation, evidence, imp, groups = row
+        urn = f"{framework['base_urn']}:{ref.lower()}"
+        node = {"urn": urn, "assessable": bool(assessable), "depth": depth}
+        if depth > 1:
+            node["parent_urn"] = stack[depth - 2]
+        stack = stack[:depth - 1] + [urn]
+        node.update(ref_id=ref, name=name)
+        if desc:
+            node["description"] = desc
+        if assessable:
+            node.update(annotation=annotation, typical_evidence=evidence,
+                        importance=imp, implementation_groups=groups.split(","))
+        nodes.append(node)
+    library = {k: meta[k] for k in ("urn", "locale", "ref_id", "name", "description", "copyright")}
+    library.update(convert_library_version="v2-compatible project export", version=LIBRARY_VERSION, publication_date=date(2026, 12, 25), provider=meta["provider"], packager=meta["packager"])
+    library["objects"] = {"frameworks": [{"urn": framework["urn"], "ref_id": framework["ref_id"],
+        "name": framework["name"], "description": framework["description"],
+        "implementation_groups_definition": groups_def, "requirement_nodes": nodes}]}
+    (ROOT / f"dist/ciso-assistant/{slug}.yaml").write_text(
+        yaml.safe_dump(library, sort_keys=False, allow_unicode=True), encoding="utf-8")
 
 
 # ------------------------------------------------------------------ CSV
@@ -302,15 +350,18 @@ def build_csv(recs):
         w = csv.writer(f)
         w.writerow(["ref_id", "depth", "assessable", "chapter", "section", "name", "description", "source_ref", "roles", "risk_class",
                     "focus_areas", "primary_focus", "applies_from", "applies_from_note", "importance", "typical_evidence",
-                    "suggested_owner", "iso27001", "iso42001", "nist_ai_rmf", "gdpr", "note"])
+                    "suggested_owner", "iso27001", "iso42001", "nist_ai_rmf", "gdpr", "note",
+                    "matching_roles", "requirement_type", "review_status", "review_reasons", "application_dates", "applicability_conditions", "transition_rule_refs"])
         for r in recs:
             if not r["assessable"]:
-                w.writerow([r["ref_id"], r["depth"], "", "", "", r["name"], r.get("description") or ""] + [""] * 15); continue
+                w.writerow([r["ref_id"], r["depth"], "", "", "", r["name"], r.get("description") or ""] + [""] * 22); continue
             mp = r["mappings"]
             w.writerow([r["ref_id"], r["depth"], "x", r["chapter"], r["section"], r["name"], r["description"], r["source_ref"],
                         "; ".join(r["roles"]), r["risk_class"], "; ".join(r["focus_areas"]), r["primary_focus"], r["applies_from"] or "",
                         r["applies_from_note"], r["importance"], " | ".join(r["typical_evidence"]), r["suggested_owner"],
-                        mp.get("iso27001", ""), mp.get("iso42001", ""), mp.get("nist", ""), mp.get("gdpr", ""), r["annotation"] or ""])
+                        mp.get("iso27001", ""), mp.get("iso42001", ""), mp.get("nist", ""), mp.get("gdpr", ""), r["annotation"] or "",
+                        "; ".join(r["matching_roles"]), r["requirement_type"], r["review_status"], "; ".join(r["review_reasons"]),
+                        json.dumps(r["application_dates"], ensure_ascii=False), applicability_text(r), "; ".join(r["transition_rule_refs"])])
 
 
 # ------------------------------------------------------------------ Excel
@@ -343,12 +394,12 @@ SEP_REASONS = {
     47: "Declaration can only be signed after the Art. 43 assessment is complete. " + DATE_GAP,
     48: "CE marking follows the Art. 43 assessment and Art. 47 declaration. " + DATE_GAP,
     49: "Registration happens before market placement and only for Annex III systems. " + DATE_GAP,
-    72: "Monitoring plan template (Commission guidance) is due 2027-09-02, so the plan cannot be finalised earlier. " + DATE_GAP_IX,
+    72: "Commission guidance and template are due 2027-09-02; this is not a reason to defer preparation. " + DATE_GAP_IX,
     73: "Event-driven reporting duty tied to high-risk systems on the market, with fixed 2, 10 and 15 day clocks. " + DATE_GAP_IX,
     79: "Reactive duty that starts only when an authority requests action, not a scheduled task. " + DATE_GAP_IX2,
     83: "Reactive duty that checks the Art. 47 to 49 artefacts after an authority finding. " + DATE_GAP_IX2,
     85: "Complaint route is triggered by third parties, not by a scheduled provider task. " + DATE_GAP_IX2,
-    86: "Applies only to deployer decisions made with Annex III systems, so it follows their 2027-12-02 date. " + DATE_GAP_IX,
+    86: "Applies to specified deployer decisions based on Annex III systems; verify operative date. " + DATE_GAP_IX,
 }
 
 
@@ -393,8 +444,8 @@ def split_records(recs):
 COLS = ["Ref ID", "Section", "Requirement", "Source ref", "Roles (suggested tags)", "Risk class", "Focus areas", "Primary focus",
         "Cyber (Y)", "Privacy (Y)", "Applies from", "Importance", "Suggested evidence", "Suggested owner (function)",
         "Applicable?", "Status", "Assigned owner", "Evidence location (link or path)", "Gaps and remarks", "Target date", "Last reviewed",
-        "ISO/IEC 27001 (indicative)", "ISO/IEC 42001 (indicative)", "NIST AI RMF (indicative)", "GDPR (indicative)", "Notes"]
-WIDTHS = [16, 26, 70, 22, 30, 18, 34, 26, 8, 8, 24, 15, 54, 18, 11, 14, 18, 32, 30, 12, 12, 22, 22, 22, 22, 50]
+        "ISO/IEC 27001 (indicative)", "ISO/IEC 42001 (indicative)", "NIST AI RMF (indicative)", "GDPR (indicative)", "Notes", "Matching role tags", "Requirement type", "Review status", "Review reasons", "Applicability conditions"]
+WIDTHS = [16, 26, 70, 22, 30, 18, 34, 26, 8, 8, 24, 15, 54, 18, 11, 14, 18, 32, 30, 12, 12, 22, 22, 22, 22, 50, 30, 24, 22, 26, 72]
 WHY = "Why this row is on this sheet"
 
 
@@ -420,11 +471,16 @@ def write_checklist(wb, title, records, with_reason):
                "; ".join(ROLES[x] for x in r["roles"]), RISK[r["risk_class"]], "; ".join(FOCUS[x] for x in r["focus_areas"]),
                FOCUS[r["primary_focus"]], "Y" if "CYB" in r["focus_areas"] else None, "Y" if "PRIV" in r["focus_areas"] else None,
                r["applies_from_note"], r["importance"], "\n".join(f"- {e}" for e in r["typical_evidence"]), r["suggested_owner"],
-               "Yes", "Not started", None, None, None, None, None,
-               mp.get("iso27001"), mp.get("iso42001"), mp.get("nist"), mp.get("gdpr"), r["annotation"]]
+               "Review", "Not started", None, None, None, None, None,
+               mp.get("iso27001"), mp.get("iso42001"), mp.get("nist"), mp.get("gdpr"), r["annotation"], "; ".join(r["matching_roles"]), r["requirement_type"], r["review_status"],
+               "; ".join(r["review_reasons"]), applicability_text(r)]
         if with_reason:
             row.insert(3, reason_for(r["ref_id"]))
         ws.append(row)
+        # Allow wrapped date and applicability text to be readable on opening.
+        import textwrap
+        lines = max(sum(max(1, len(textwrap.wrap(part, max(8, int(w * 0.90))))) for part in str(value or "").split("\n")) for value, w in zip(row, widths))
+        ws.row_dimensions[ws.max_row].height = min(390, max(38, 14 * lines + 8))
         for j, e in enumerate(r["typical_evidence"], 1):
             ev.append([f"{r['ref_id']}-E{j}", r["ref_id"], e, None, "Not collected", None, None, None])
     for i, w in enumerate(widths, 1):
@@ -438,7 +494,7 @@ def write_checklist(wb, title, records, with_reason):
     ws.row_dimensions[1].height = 32
     sc, ac = L["Status"], L["Applicable?"]
     dv = DataValidation(type="list", formula1="=Lists!$A$2:$A$5", allow_blank=True); ws.add_data_validation(dv); dv.add(f"{sc}2:{sc}{last}")
-    dv2 = DataValidation(type="list", formula1='"Yes,No"', allow_blank=True); ws.add_data_validation(dv2); dv2.add(f"{ac}2:{ac}{last}")
+    dv2 = DataValidation(type="list", formula1='"Review,Yes,No"', allow_blank=True); ws.add_data_validation(dv2); dv2.add(f"{ac}2:{ac}{last}")
     for txt, col in [("Implemented", "C6EFCE"), ("In progress", "FFEB9C"), ("Not started", "FFC7CE"), ("Not applicable", "D9D9D9")]:
         ws.conditional_formatting.add(f"{sc}2:{sc}{last}", CellIsRule(operator="equal", formula=[f'"{txt}"'], fill=PatternFill("solid", bgColor=col)))
     q = f"'{title}'" if " " in title else title
@@ -492,7 +548,7 @@ def build_excel(recs):
             ("Interpretation points", SOURCE_NOTES["interpretation"]), ("Separate sheet: why", f"The {SEP_SHEET} sheet holds Art. 43 to 49 (conformity assessment, declaration, CE marking, registration) and Art. 72 to 86 (post-market monitoring, serious incident reporting, corrective action, complaints, right to explanation). They are separated because (1) their application date is not explicit after Regulation (EU) 2026/1744: Chapter III Section 5 and Chapter IX are not named in the amended Art. 113(3)(c); (2) most are sequenced behind the high-risk requirements (Sections 1 to 3) or are triggered by events or authorities rather than planned work. Each row states its own reason. Counts on the Summary sheet include both sheets."),
             ("Rows left on main sheet", "Art. 40 and 42 (standards and presumption of conformity) are also in Chapter III Section 5 and share the date uncertainty, but sit outside the requested ranges and remain on the Checklist sheet. Art. 87 (whistleblowing) is also left there."),
             ("Mappings", FW["mappings_disclaimer"]),
-            ("Roles", "Roles are suggested tags. Change them to match your organisation structure. Use the Role Map sheet to record your equivalents."),
+            ("Roles", "Matching role tags include inherited broad roles. Select all actual roles; check applicability conditions. Use Role Map to record equivalents."),
             ("Disclaimer", FW["disclaimer"]), ("License", FW["copyright"]), (None, None),
             ("Provisions not converted to rows", "Reason")]
     for k, v in rows: N.append([k, v])
@@ -511,13 +567,13 @@ def build_excel(recs):
     # Summary
     S["A1"] = FW["name"]; S["A1"].font = Font(bold=True, size=14)
     S["A2"] = f"Version {VERSION}. Source: {FW['source_url']} (amended by Regulation (EU) 2026/1744)."
-    S["A4"] = f"Counts below cover the Checklist sheet and the {SEP_SHEET} sheet (Art. 43 to 49 and 72 to 86, moved out because their application date is unclear)."
+    S["A4"] = f"Counts cover both checklist sheets. Review applicability before treating an item as mandatory; interpretation flags and conditional dates are recorded per row."
     S["A3"] = "Unofficial aid, not legal advice. Evidence, owners, role tags and mappings are suggestions for reviewer validation. Content licensed CC BY 4.0."
     st, st2 = c1["st"], c2["st"]
     S["A5"], S["B5"] = "Status", "Count"; hdr(S, 5)
     for i, s in enumerate(STATUSES, 6):
         S[f"A{i}"] = s; S[f"B{i}"] = f"=COUNTIF({st},A{i})+COUNTIF({st2},A{i})"
-    S["A10"] = "Total requirements"; S["B10"] = "=SUM(B6:B9)"
+    S["A10"] = "Total assessment items"; S["B10"] = "=SUM(B6:B9)"
     S["A11"] = "Completion (excluding N/A)"; S["B11"] = "=IF(B10-B9=0,0,B8/(B10-B9))"; S["B11"].number_format = "0%"
     S["A12"] = "Evidence collected or reviewed"
     S["B12"] = (f"=IF(COUNTA('Evidence Register'!$A$2:$A${el})=0,0,(COUNTIF('Evidence Register'!$E$2:$E${el},\"Collected\")"
@@ -570,3 +626,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

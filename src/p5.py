@@ -1,10 +1,10 @@
 from core import *
 OMN = "Amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI)."
-H(1, "AIA.CH7-9x", "Chapters III Section 4, VII and IX: Standards, corrective action and enforcement interfaces")
+H(1, "AIA.CH7-9x", "Chapter III Section 5 and Chapter IX: Standards, corrective action and enforcement interfaces")
 H(2, "AIA.Art40-42", "Articles 40 to 42: Standards and presumption of conformity")
 ctx(risk="HIGH", applies=D_HR, roles=["PROV"], owner="Compliance", focus=["CONF"])
 Q("AIA.Art40.1", "Article 40(1), 41", "Track harmonised standards and justify use of common specifications",
-  "Where harmonised standards are published in the Official Journal, conformity with them gives a presumption of conformity with the covered requirements. Where no relevant standards exist, follow Commission common specifications where adopted.",
+  "Where harmonised standards are published in the Official Journal, conformity with them gives a presumption of conformity with the covered requirements. Common specifications, where adopted and followed, can also give a presumption of conformity for covered requirements; assess the relevant conditions.",
   ["Standards watch register (CEN-CENELEC JTC 21 outputs)", "Mapping of applied standards to Chapter III Section 2 requirements"], imp="recommended", maps={"iso42001": "Cl. 4.1"})
 Q("AIA.Art42.1", "Article 42(1)", "Document use of data matching the intended geographical, behavioural, contextual and functional setting",
   "Systems trained and tested on data reflecting the specific setting of intended use are presumed to comply with Article 10(4). Keep evidence of this representativeness to rely on the presumption.",
@@ -31,3 +31,4 @@ Q("AIA.Art85.1", "Article 85", "Provide a route to handle complaints about AI Ac
 Q("AIA.Art87.1", "Article 87, Directive (EU) 2019/1937", "Ensure the whistleblowing channel covers AI Act infringements",
   "Directive (EU) 2019/1937 applies to reporting infringements of the AI Act and protects reporting persons. Extend the internal whistleblowing scope and training to include AI Act infringements.",
   ["Whistleblowing policy including AI Act scope", "Channel and anti-retaliation procedure"], roles=["ANY"], imp="recommended", focus=["GOV", "RIGHTS"], owner="Legal", applies="2026-08-02", maps={"iso42001": "Cl. 5.3"})
+

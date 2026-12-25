@@ -34,7 +34,7 @@ H(1, "AIA.CH4", "Chapter IV: Transparency obligations for certain AI systems")
 H(2, "AIA.Art50", "Article 50: Transparency obligations")
 ctx(risk="LIMITED", applies=D_2026_08, roles=["PROV-ANY"], owner="Product Owner", focus=["TRANS"])
 Q("AIA.Art50.1", "Article 50(1), 50(5)", "Inform people they are interacting with an AI system",
-  "Design AI systems that interact directly with natural persons so that persons are informed they are interacting with AI, unless obvious to a reasonably well-informed person. Provide the information clearly at the latest at first interaction, in an accessible way. Systems authorised by law to detect or prosecute crime are excepted.",
+  "Design AI systems that interact directly with natural persons so that persons are informed they are interacting with AI, unless obvious to a reasonably well-informed person. Provide the information clearly at the latest at first interaction, in an accessible way. Systems authorised by law to detect, prevent, investigate or prosecute criminal offences are excepted subject to statutory safeguards, unless available to the public to report a criminal offence.",
   ["Screenshots of AI disclosure in chatbot, voice and agent flows", "Design standard for AI interaction notice", "Accessibility review of the notice"], maps={"iso42001": "Annex A.8.2, A.8.5", "nist": "GOVERN 4.2"})
 Q("AIA.Art50.2", "Article 50(2), 50(5)", "Mark synthetic audio, image, video and text outputs in a machine-readable format",
   "Providers of AI systems, including general-purpose AI systems, that generate synthetic audio, image, video or text ensure outputs are marked in a machine-readable format and detectable as artificially generated or manipulated, using effective, interoperable, robust and reliable technical solutions as far as technically feasible.",
@@ -44,7 +44,7 @@ Q("AIA.Art50.3", "Article 50(3), 50(5)", "Inform people exposed to emotion recog
   "Deployers of emotion recognition or biometric categorisation systems inform exposed persons of the operation of the system and process personal data in accordance with GDPR, EUDPR and the Law Enforcement Directive.",
   ["Notice to exposed persons", "Lawful basis and DPIA record", "Signage or on-screen notice evidence"], roles=["DEP-ANY"], focus=["TRANS", "PRIV"], owner="DPO", maps={"gdpr": "Art. 6, 9, 13, 35"})
 Q("AIA.Art50.4", "Article 50(4), 50(5)", "Disclose deep fakes and public-interest AI-generated text",
-  "Deployers of AI generating or manipulating image, audio or video that constitutes a deep fake disclose that it is artificially generated or manipulated (limited disclosure for evidently artistic or satirical works). Deployers publishing AI-generated text to inform the public on matters of public interest disclose it, unless human review or editorial responsibility applies.",
+  "Deployers of AI generating or manipulating image, audio or video that constitutes a deep fake disclose that it is artificially generated or manipulated (limited disclosure for evidently artistic or satirical works). Deployers publishing AI-generated text to inform the public on matters of public interest disclose it, unless the text has undergone human review or editorial control and a natural or legal person holds editorial responsibility; the statutory criminal-law exception also applies.",
   ["Content labelling procedure", "Examples of labelled content", "Editorial review procedure and responsible person"], roles=["DEP-ANY"], owner="Compliance")
 Q("AIA.Art50.5", "Article 50(6)", "Keep Article 50 duties alongside high-risk obligations",
   "Article 50 transparency does not displace Chapter III obligations or other transparency duties under Union or national law.",
@@ -66,9 +66,9 @@ ctx(risk="GPAI", applies=D_2025_08, roles=["GPAI"], owner="Compliance", focus=["
 Q("AIA.Art53.1", "Article 53(1)(a), Annex XI", "Maintain model technical documentation for the AI Office and authorities",
   "Draw up and keep up to date the technical documentation of the model, including training and testing process and evaluation results, with at least the Annex XI content, available on request.",
   ["Model technical documentation (Annex XI mapping)", "Version history", "Evaluation reports"], maps={"iso42001": "Annex A.6.2.7", "nist": "GOVERN 1.4"},
-  note="Exception under Article 53(2) for open-source models without systemic risk, except where documentation relates to systemic risk models.")
+  note="Article 53(2) exempts qualifying free and open-source models from points (a) and (b), except models with systemic risk.")
 Q("AIA.Art53.2", "Article 53(1)(b), Annex XII", "Provide information to downstream AI system providers",
-  "Draw up, keep up to date and make available information and documentation to providers integrating the model, enabling them to understand capabilities and limitations and to comply with the Act, with at least the Annex XII content.",
+  "Draw up, keep up to date and make available information and documentation to providers integrating the model, enabling them to understand capabilities and limitations and to comply with the Act, with at least the Annex XII content. The Article 53(2) exception applies only to qualifying free and open-source models without systemic risk.",
   ["Downstream provider information pack (Annex XII mapping)", "Distribution and access log", "Confidentiality arrangements"], focus=["TRANS", "SUPPLY"], maps={"iso42001": "Annex A.8.2, A.10.4"})
 Q("AIA.Art53.3", "Article 53(1)(c)", "Operate a copyright compliance policy including text and data mining opt-outs",
   "Put in place a policy to comply with Union copyright law, in particular to identify and comply with rights reservations expressed under Article 4(3) of Directive (EU) 2019/790.",
@@ -81,7 +81,7 @@ Q("AIA.Art53.5", "Article 53(3), 53(4)", "Cooperate with authorities and demonst
   "Cooperate with the Commission and national authorities. Rely on codes of practice (until harmonised standards exist) or demonstrate alternative adequate means of compliance for Commission assessment.",
   ["Code of practice adherence statement", "Alternative means of compliance assessment, if applicable"], focus=["CONF"], maps={"iso42001": "Cl. 9.2"})
 Q("AIA.Art54.1", "Article 54", "Appoint an EU authorised representative (third-country GPAI providers)",
-  "Providers established in third countries appoint, before placing a GPAI model on the Union market, an EU-established authorised representative by written mandate that verifies documentation, retains documents for 10 years and cooperates with the AI Office. Open-source models without systemic risk are exempt.",
+  "Providers established in third countries appoint, before placing a GPAI model on the Union market, an EU-established authorised representative by written mandate that verifies documentation, retains documents for 10 years and cooperates with the AI Office. Qualifying free and open-source models without systemic risk are exempt under Article 54(6).",
   ["Signed mandate", "Representative task checklist"], roles=["GPAI", "AREP"], focus=["CONF"])
 
 H(2, "AIA.Art55", "Article 55: Obligations for GPAI models with systemic risk")
@@ -186,3 +186,4 @@ Q("AIA.Art111.1", "Article 111(2), Article 113", "Plan against the current appli
   "Application dates after Regulation (EU) 2026/1744: prohibitions and AI literacy from 2 February 2025; GPAI obligations and penalties from 2 August 2025; transparency (Article 50) from 2 August 2026 (Article 50(2) marking for systems already on the market by 2 December 2026); new Article 5 prohibitions on intimate imagery and child sexual abuse material from 2 December 2026; Annex III high-risk requirements from 2 December 2027; Annex I high-risk requirements from 2 August 2028. High-risk systems placed on the market before the application date are caught only on significant design changes; public authority systems must comply by 2 August 2030. GPAI models placed on the market before 2 August 2025 must comply by 2 August 2027.",
   ["AI Act compliance roadmap with dated milestones", "Inventory flagging systems placed on the market before application dates", "Significant design change trigger criteria"], imp="recommended", focus=["GOV"], owner="AI Governance Lead",
   note=OMN + " Verify dates against the consolidated text before publication.")
+
