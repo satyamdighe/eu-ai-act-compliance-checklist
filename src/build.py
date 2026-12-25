@@ -26,8 +26,8 @@ import core, p1, p2, p3, p4, p5  # noqa: E402,F401  (importing fills core.ROWS)
 from core import ROWS, FOCUS, ROLES, RISK  # noqa: E402
 from applicability import enrich, applicability_text, ROLE_CHILDREN, TRANSITION_RULES  # noqa: E402
 
-VERSION = "1.1.0"
-LIBRARY_VERSION = 2
+VERSION = "1.0.0"
+LIBRARY_VERSION = 1
 FW = {
     "ref_id": "EU-AI-ACT-2024-1689",
     "name": "EU AI Act (Regulation (EU) 2024/1689) Compliance Checklist",
@@ -173,7 +173,7 @@ def coverage_articles(recs):
 def write_json(recs):
     doc = {
         "$schema": "./eu-ai-act.schema.json",
-        "schema_version": "1.1",
+        "schema_version": "1.0",
         "framework": FW,
         "taxonomy": {
             "focus_areas": [{"code": k, "name": v} for k, v in FOCUS.items()],

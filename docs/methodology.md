@@ -6,7 +6,7 @@ This is an unofficial assessment aid, not legal advice, certification or proof o
 
 The source modules break selected operator-facing provisions into assessable items. An item may split one provision into several checks, combine related provisions or provide a practical implementation control. The stable `ref_id` is a checklist identifier, not a statutory paragraph number; use `source_ref` for legal citations.
 
-Version 1.1 retains all 174 assessment IDs and 45 hierarchy headings. Assessable items comprise:
+Version 1.0.0 contains 174 assessment IDs and 45 hierarchy headings. Assessable items comprise:
 
 - `statutory_requirement`: an item expressing a regulatory requirement, subject to applicability and exceptions.
 - `implementation_control`: a suggested implementation practice derived from legal duties. It is not a separately mandated control.

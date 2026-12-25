@@ -1,10 +1,10 @@
 {
   "$schema": "./eu-ai-act.schema.json",
-  "schema_version": "1.1",
+  "schema_version": "1.0",
   "framework": {
     "ref_id": "EU-AI-ACT-2024-1689",
     "name": "EU AI Act (Regulation (EU) 2024/1689) Compliance Checklist",
-    "version": "1.1.0",
+    "version": "1.0.0",
     "locale": "en",
     "description": "Assessable compliance requirements and implementation controls for Regulation (EU) 2024/1689 (Artificial Intelligence Act), reflecting amendments by Regulation (EU) 2026/1744 (Digital Omnibus on AI). Each row is tagged with roles, risk class and focus areas (including Information & Cyber Security and Data Privacy & Protection). Unofficial and not legal advice.",
     "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng",

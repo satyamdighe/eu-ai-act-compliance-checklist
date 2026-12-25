@@ -4,7 +4,7 @@ A practical, open-source checklist to help security, privacy, risk, compliance a
 
 **174 assessment items · 12 focus areas · 49 articles covered**
 
-Version 1.1.0 (proposed update; see [published releases](https://github.com/satyamdighe/eu-ai-act-compliance-checklist/releases)). The checklist includes regulatory requirements, implementation controls, optional compliance routes and planning references. It is not a legal opinion or certification of compliance.
+Version 1.0.0. See the [release downloads](https://github.com/satyamdighe/eu-ai-act-compliance-checklist/releases/tag/v1.0.0). The checklist includes regulatory requirements, implementation controls, optional compliance routes and planning references. It is not a legal opinion or certification of compliance.
 
 ## Choose a format
 
