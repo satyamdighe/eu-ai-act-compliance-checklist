@@ -21,7 +21,7 @@ JSON and CSV are tool-neutral formats; import or transform them to fit your syst
 
 1. Identify your AI systems and models, intended purposes and regulatory roles.
 2. Determine which risk classifications and other obligations may apply.
-3. Filter by matching role and focus area. Check each item's scope, exceptions and application dates.
+3. Filter by matching role and focus area. Check each item's scope, exceptions and application dates. Independently assess Article 25 role transitions: a general deployer converting a non-high-risk system to high-risk can miss AIA.Art25.1 in role-only filtering.
 4. Confirm applicability, assign an owner and assess the evidence.
 5. Track gaps and remediation. Review both Excel assessment sheets, including Conformity and Monitoring.
 
@@ -49,7 +49,7 @@ These are milestones, not a blanket calendar for every system. Article 111 trans
 - Suggested owners, evidence and framework mappings need qualified review. Mappings are indicative and incomplete.
 - The checklist covers selected operator-facing provisions. It does not establish full legal coverage.
 
-Read the [methodology](docs/methodology.md), [coverage notes](docs/coverage.md), [legal qualifications and review register](docs/legal-qualifications.md), [worked EU retail bank example](docs/bank-example.md) and [integration and build guide](docs/integrations.md).
+Read the [methodology](docs/methodology.md), [coverage notes](docs/coverage.md), [legal qualifications and review register](docs/legal-qualifications.md), [worked bank and fintech example](docs/bank-example.md) and [integration and build guide](docs/integrations.md).
 
 The adopting organization remains responsible for assessing its own legal obligations, applicability, and evidence, and for obtaining qualified advice on unresolved questions. This resource is not a substitute for legal review; refer to the applicable license terms and mandatory law for warranties and liability.
 
